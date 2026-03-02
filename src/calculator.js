@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+// Node.js CLI Calculator App
+// Supports: Addition (+), Subtraction (-), Multiplication (×), Division (÷)
+
+const readline = require('readline');
+
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
+
+function askQuestion(query) {
+  return new Promise(resolve => rl.question(query, resolve));
+}
+
+function add(a, b) { return a + b; }
+function subtract(a, b) { return a - b; }
+function multiply(a, b) { return a * b; }
+function divide(a, b) { if (b === 0) throw new Error('Division by zero'); return a / b; }
+
+async function main() {
+  console.log('Basic CLI Calculator');
+  console.log('Supported operations: + (add), - (subtract), * (multiply), / (divide)');
+
+  const num1 = parseFloat(await askQuestion('Enter first number: '));
+  const operator = await askQuestion('Enter operation (+, -, *, /): ');
+  const num2 = parseFloat(await askQuestion('Enter second number: '));
+
+  let result;
+  try {
+    switch (operator) {
+      case '+':
+        result = add(num1, num2);
+        break;
+      case '-':
+        result = subtract(num1, num2);
+        break;
+      case '*':
+        result = multiply(num1, num2);
+        break;
+      case '/':
+        result = divide(num1, num2);
+        break;
+      default:
+        console.log('Invalid operation. Supported: +, -, *, /');
+        rl.close();
+        return;
+    }
+    console.log(`Result: ${result}`);
+  } catch (err) {
+    console.log('Error:', err.message);
+  }
+  rl.close();
+}
+
+if (require.main === module) {
+  main();
+}
+
+module.exports = { add, subtract, multiply, divide };
